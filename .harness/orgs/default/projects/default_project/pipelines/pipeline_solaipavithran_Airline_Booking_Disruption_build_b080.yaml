@@ -1,0 +1,51 @@
+pipeline:
+  id: pipeline_solaipavithran_Airline_Booking_Disruption_build_b080
+  name: pipeline_solaipavithran_Airline_Booking_Disruption_build_b080
+  stages:
+    - name: Validate
+      id: validate
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - name: Validate Notebooks
+          id: validate_notebooks
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              python3 --version
+              pip install jupyter nbformat
+              python3 -c "
+              import nbformat
+              import sys
+              import glob
+
+              notebooks = glob.glob('*.ipynb')
+              if not notebooks:
+                  print('No notebooks found')
+                  sys.exit(1)
+
+              errors = []
+              for nb_path in notebooks:
+                  print(f'Validating {nb_path}...')
+                  try:
+                      with open(nb_path, 'r', encoding='utf-8') as f:
+                          nb = nbformat.read(f, as_version=4)
+                      print(f'  OK - {len(nb.cells)} cells')
+                  except Exception as e:
+                      errors.append(f'{nb_path}: {e}')
+                      print(f'  FAILED: {e}')
+
+              if errors:
+                  print(f'\\nValidation failed for {len(errors)} notebook(s)')
+                  sys.exit(1)
+              print(f'\\nAll {len(notebooks)} notebooks valid')
+              "
+  tags:
+    onboarding: "true"
