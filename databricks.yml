@@ -1,0 +1,7 @@
+bundle:
+  name: airline_disruption_demo_bundle
+
+targets:
+  dev:
+    default: true
+    mode: development
